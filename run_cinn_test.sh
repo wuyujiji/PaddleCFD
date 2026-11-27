@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# stage1_pass_cases="transolver"
+stage1_pass_cases="airfoil_wake_no,confild_diffusion,dyffusion_interp,kan_airfoil,kan_darcy,mpp_avit,nomad_advection,physics_regression,pi_multionet_darcy,poseidon,prose_fd,transolver"
 # Collect every stageN_pass_cases group, so adding a new stage needs no change here.
 all_passed_cases=""
 while IFS= read -r stage_var; do
   [[ -n "${all_passed_cases}" ]] && all_passed_cases+=","
   all_passed_cases+="${!stage_var}"
 done < <(compgen -A variable | grep -E '^stage[0-9]+_pass_cases$' | sort -V)
-dynamic_error_cases=""
-cinn_error_cases=""
-acc_fail_cases=""
-train_slower_cases=""
+dynamic_error_cases="upt"
+cinn_error_cases="transkan_ventilation"
+acc_fail_cases="confild,g_fno,nomad_shallowwater,symbolic_gn_ogn"
+train_slower_cases="nomad_antiderivative"
 infer_slower_cases=""
 both_slower_cases=""
-new_cases="airfoil_wake_no,confild,confild_diffusion,dyffusion_interp,g_fno,kan_airfoil,kan_darcy,mpp_avit,nomad_advection,nomad_antiderivative,nomad_shallowwater,physics_regression,pi_multionet_darcy,poseidon,prose_fd,symbolic_gn_ogn,transkan_ventilation,transolver,upt"
+new_cases=""
 
 all_cases="${all_passed_cases},${dynamic_error_cases},${cinn_error_cases},${acc_fail_cases},${train_slower_cases},${infer_slower_cases},${both_slower_cases},${new_cases}"
 
-cases_arg="all_passed_cases"
+cases_arg="stage1_pass"
 warmup=5
 iters=600
 retry=1
