@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-stage1_pass_cases="airfoil_wake_no,confild_diffusion,dyffusion_interp,kan_airfoil,kan_darcy,mpp_avit,nomad_advection,nomad_antiderivative,physics_regression,pi_multionet_darcy,poseidon,prose_fd,transolver"
+stage1_pass_cases="dyffusion_interp,kan_airfoil,kan_darcy,mpp_avit,nomad_advection,nomad_antiderivative,physics_regression,pi_multionet_darcy,poseidon,prose_fd,transolver"
 # Collect every stageN_pass_cases group, so adding a new stage needs no change here.
 all_passed_cases=""
 while IFS= read -r stage_var; do
   [[ -n "${all_passed_cases}" ]] && all_passed_cases+=","
   all_passed_cases+="${!stage_var}"
 done < <(compgen -A variable | grep -E '^stage[0-9]+_pass_cases$' | sort -V)
+# train loss mean differs from A100 (mag>1: rel, mag<=1: abs; tol=0.01)
+a100_loss_diff_cases="airfoil_wake_no,confild_diffusion"
 dynamic_error_cases="upt"
 cinn_error_cases="transkan_ventilation"
 acc_fail_cases="confild,g_fno,nomad_shallowwater,symbolic_gn_ogn"
@@ -16,7 +18,7 @@ infer_slower_cases=""
 both_slower_cases=""
 new_cases=""
 
-all_cases="${all_passed_cases},${dynamic_error_cases},${cinn_error_cases},${acc_fail_cases},${train_slower_cases},${infer_slower_cases},${both_slower_cases},${new_cases}"
+all_cases="${all_passed_cases},${a100_loss_diff_cases},${dynamic_error_cases},${cinn_error_cases},${acc_fail_cases},${train_slower_cases},${infer_slower_cases},${both_slower_cases},${new_cases}"
 
 cases_arg="stage1_pass"
 warmup=5
@@ -30,7 +32,7 @@ Usage: bash run_cinn_test.sh [options]
 
 Options:
   --cases CASES    Model name, comma-separated model names, or one of:
-                   stageN_pass (e.g. stage1_pass), dynamic_error,
+                   stageN_pass (e.g. stage1_pass), a100_loss_diff, dynamic_error,
                    all_passed, cinn_error, acc_fail, train_slower, infer_slower, both_slower, new
                    (default: stage1_pass)
   --warmup N       Warmup iterations (default: 5)
@@ -138,6 +140,10 @@ case "${cases_arg}" in
   all_passed|all_passed_cases)
     cases="${all_passed_cases}"
     output_name="all_passed"
+    ;;
+  a100_loss_diff|a100_loss_diff_cases)
+    cases="${a100_loss_diff_cases}"
+    output_name="a100_loss_diff"
     ;;
   dynamic_error|dynamic_error_cases)
     cases="${dynamic_error_cases}"
